@@ -175,6 +175,9 @@ func (m Model) View() string {
 		b.WriteString(m.styles.header.Render(m.clamp(m.pad(m.columnTitles()))) + "\n")
 		b.WriteString(m.body())
 	}
+	if m.cfg.Footer != nil {
+		b.WriteString(m.clamp(m.cfg.Footer(m.Selection())) + "\n")
+	}
 
 	b.WriteString("\n")
 	if m.confirming {

@@ -217,6 +217,7 @@ The cursor stays on the row it was on (matched by `Key`), and ticks are kept.
 | --------- | -------------------------------------------------------------- |
 | `Title`   | Line drawn above the list.                                     |
 | `NoCycle` | Stop the cursor at the ends of the list instead of wrapping.   |
+| `Footer`  | `func(Selection) string`: a line under the list, redrawn on every tick and update. |
 
 ## Keys
 

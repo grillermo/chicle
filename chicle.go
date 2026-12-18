@@ -142,4 +142,9 @@ type Config struct {
 	// slow column does not hold up the first draw. Each send replaces all
 	// rows; closing the channel says no more are coming.
 	Updates <-chan []Row
+
+	// Footer, when set, draws one line right under the list, recomputed on
+	// every frame from the current selection, so it follows each tick and
+	// each Updates send. Use it for a running summary of what is selected.
+	Footer func(Selection) string
 }

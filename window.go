@@ -9,6 +9,9 @@ func (m Model) chrome() int {
 	if m.cfg.Title != "" {
 		n++
 	}
+	if m.cfg.Footer != nil {
+		n++
+	}
 	return n
 }
 
