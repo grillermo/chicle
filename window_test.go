@@ -144,3 +144,52 @@ func TestThePageHintShowsOnlyWhenTheListOverflows(t *testing.T) {
 		t.Errorf("hint %q offers paging on a list that fits", h)
 	}
 }
+
+// The whole frame must fit the terminal wherever the list is scrolled to, with
+// every optional line showing: a taller frame scrolls the terminal and the
+// top lines, the title first, fall off.
+func TestTheFrameNeverOutgrowsTheTerminal(t *testing.T) {
+	var rs []Row
+	for i := range 30 {
+		sec := "FIRST"
+		if i >= 15 {
+			sec = "SECOND"
+		}
+		rs = append(rs, Row{Key: fmt.Sprintf("r%02d", i), Section: sec, Cols: []string{fmt.Sprintf("r%02d", i)}})
+	}
+	const height = 16
+	m := resize(t, New(Config{
+		Title:       "TITLE",
+		Columns:     []Column{{Title: "NAME"}},
+		Rows:        rs,
+		MultiSelect: true,
+		Actions:     []Action{{Label: "Go", Run: func(Selection) Outcome { return Outcome{Status: "did it"} }}},
+		Footer:      func(Selection) string { return "FOOTER" },
+	}), 80, height)
+	fits := func(when string) {
+		t.Helper()
+		v := view(t, m)
+		if lines := strings.Count(v, "\n") + 1; lines > height {
+			t.Fatalf("%s: frame is %d lines on a %d-line terminal:\n%s", when, lines, height, v)
+		}
+		if !strings.Contains(v, "TITLE") {
+			t.Fatalf("%s: title missing:\n%s", when, v)
+		}
+		if start, end := m.window(); m.cursor < start || m.cursor >= end {
+			t.Fatalf("%s: cursor %d outside window [%d,%d)", when, m.cursor, start, end)
+		}
+	}
+	fits("at the top")
+	for i := range 29 {
+		m = press(t, m, "down")
+		fits(fmt.Sprintf("after %d downs", i+1))
+	}
+	m = press(t, m, "up", "up", "up", "up", "up", "up", "up", "up", "up", "up")
+	fits("scrolled back to the middle")
+	m = press(t, m, "enter")
+	fits("with a status line")
+	for i := range 29 {
+		m = press(t, m, "up")
+		fits(fmt.Sprintf("after %d ups", i+1))
+	}
+}

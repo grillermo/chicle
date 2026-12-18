@@ -1,15 +1,19 @@
 package chicle
 
-// chrome is the number of screen lines the list does not get: the title (when
-// set), the query line, the column header, the blank line, the action row, and
-// the status line. It is deliberately generous — one row too few is invisible,
-// one row too many scrolls the terminal and tears the frame.
+// chrome is the number of screen lines the list does not get: the query line,
+// the column header, the blank line, the action row and the key legend, plus
+// the title, the footer and the status line when there are any. It is
+// deliberately generous — one row too few is invisible, one row too many
+// scrolls the terminal and tears the frame.
 func (m Model) chrome() int {
 	n := 5
 	if m.cfg.Title != "" {
 		n++
 	}
 	if m.cfg.Footer != nil {
+		n++
+	}
+	if m.status != "" {
 		n++
 	}
 	return n
@@ -23,6 +27,12 @@ func (m Model) visibleHeight() int {
 		return len(m.visibleRows())
 	}
 	h := m.height - m.chrome() - m.headingLines()
+	if h < len(m.visibleRows()) {
+		// The list overflows, so the "N more above" and "N more below" lines
+		// may both be drawn. Reserving both, wherever the window is, keeps the
+		// page size the same as you scroll.
+		h -= 2
+	}
 	if h < 1 {
 		return 1
 	}

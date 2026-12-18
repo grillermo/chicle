@@ -163,7 +163,7 @@ func (m Model) runAction(action Action) (Model, bool) {
 				m.status += "; "
 			}
 			m.status += "reloading failed: " + err.Error()
-			return m, false
+			return m.scrollToCursor(), false
 		}
 		m.rows = rows
 		m = m.normaliseLocks().clampCursor().scrollToCursor()
@@ -174,5 +174,6 @@ func (m Model) runAction(action Action) (Model, bool) {
 		m.quit = true
 		return m, true
 	}
-	return m, false
+	// A status line takes a row from the window.
+	return m.scrollToCursor(), false
 }
