@@ -44,6 +44,11 @@ type Selection struct {
 	// narrowed at all. An action can act on it rather than on a row, which is
 	// how a list offers "none of these, use what I typed".
 	Filter string
+
+	// Shown is every row the filter leaves, in list order (all rows when the
+	// list is not narrowed). An action can use it to work through what the
+	// user is looking at, such as "this one and the ones after it".
+	Shown []Row
 }
 
 // Outcome is what an Action reports back.

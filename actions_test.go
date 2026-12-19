@@ -500,3 +500,18 @@ func TestMultiSelectWithoutActionsEnterReturnsTheCursorKey(t *testing.T) {
 		t.Fatalf("quit %v result %q, want b", m.quit, m.Result())
 	}
 }
+
+func TestActionReceivesTheRowsTheFilterShows(t *testing.T) {
+	var a acted
+	m := New(Config{
+		Columns: []Column{{Title: "N"}},
+		Rows:    rows("apple", "banana", "apricot"),
+		Actions: []Action{{Label: "Go", Run: a.run(Outcome{Done: true})}},
+	})
+	press(t, m, "/", "ap", "enter")
+	var got []string
+	for _, r := range a.calls[0].Shown {
+		got = append(got, r.Key)
+	}
+	eq(t, got, []string{"apple", "apricot"})
+}

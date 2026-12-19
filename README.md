@@ -92,7 +92,8 @@ last column. `Row.Key` goes back to the caller and doesn't have to appear in
 ### Actions
 
 Actions add a button row under the list. Each `Run` gets a `Selection` (the
-cursor row, the ticked rows and the current filter) and returns an `Outcome`.
+cursor row, the ticked rows, the current filter and `Shown`, the rows the
+filter leaves in list order) and returns an `Outcome`.
 
 ```go
 chicle.Config{

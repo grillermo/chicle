@@ -60,14 +60,15 @@ func (m Model) setAll(on bool) Model {
 // identical for both kinds of list.
 func (m Model) Selection() Selection {
 	cur := m.CursorRow()
+	shown := m.visibleRows()
 	if !m.cfg.MultiSelect {
-		sel := Selection{Cursor: cur, Filter: string(m.query)}
+		sel := Selection{Cursor: cur, Filter: string(m.query), Shown: shown}
 		if cur.Key != "" {
 			sel.Ticked = []Row{cur}
 		}
 		return sel
 	}
-	sel := Selection{Cursor: cur, Filter: string(m.query)}
+	sel := Selection{Cursor: cur, Filter: string(m.query), Shown: shown}
 	for _, r := range m.rows {
 		if r.Ticked {
 			sel.Ticked = append(sel.Ticked, r)
